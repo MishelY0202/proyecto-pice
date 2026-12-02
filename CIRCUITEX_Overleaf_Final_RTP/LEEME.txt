@@ -1,0 +1,1 @@
+Importar ZIP en Overleaf (Upload Project); compilar main.tex con pdfLaTeX. Informe de siete páginas. Completar institución, docente, contribuciones no telefónicas y evidencias pendientes indicadas. Las capturas de Issabel proceden del informe del 28/10/2026.

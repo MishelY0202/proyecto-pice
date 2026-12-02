@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,fancyhdr,tikz,hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{cx}{HTML}{123B70}
+\definecolor{soft}{HTML}{EEF3F8}
+\hypersetup{colorlinks=true,linkcolor=cx,urlcolor=cx}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\textcolor{cx}{CIRCUITEX | PICE}}\fancyhead[R]{Comunicaciones Avanzadas}\fancyfoot[C]{\thepage\ / 7}
+\newcommand{\pagetitle}[1]{\section*{\textcolor{cx}{#1}}}
+\newcommand{\pend}[1]{\textit{#1 (pendiente de documentar)}}
+\newcommand{\evidencia}[2]{\IfFileExists{#1}{\begin{center}\includegraphics[width=.9\linewidth,height=4.2cm,keepaspectratio]{#1}\\\small #2\end{center}}{\begin{center}\fcolorbox{cx}{soft}{\parbox[c][2cm][c]{.9\linewidth}{\centering\small #2\\ Evidencia por incorporar: \texttt{\detokenize{#1}}}}\end{center}}}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\Large\textbf{Proyecto Final Integrador PICE}}\\[4pt]
+{\large Plataforma Inteligente de Comunicaciones Empresariales}\\[1.4cm]
+{\Huge\bfseries\textcolor{cx}{CIRCUITEX}}\\[5pt]
+{\large Materiales y soluciones eléctricas}\\[1cm]
+\IfFileExists{imagenes/marca.png}{\includegraphics[width=.37\linewidth,height=4cm,keepaspectratio]{imagenes/marca.png}}{\textit{Logotipo oficial por incorporar}}\\[1cm]
+{\LARGE\bfseries Diseño e implementación de una plataforma de comunicaciones empresariales para la gestión de materiales eléctricos}\\[1.2cm]
+\begin{tabular}{rl}
+Institución: & Universidad Técnica de Ambato\\
+Carrera: & Ingeniería en Telecomunicaciones (octavo semestre)\\
+Asignatura: & Comunicaciones Avanzadas\\
+Docente: & \pend{Nombre del docente}\\
+Integrantes: & Yucailla Aguagallo Karina Mishel\\ & Cumbicus Plaza Bryan Alexander\\
+\end{tabular}
+\vfill
+Diciembre de 2026
+\end{center}
+\newpage
+\pagetitle{2. Modelo de negocio y servicios}
+CIRCUITEX es una empresa propuesta para la comercialización de materiales eléctricos y la orientación técnica en la selección de suministros para instalaciones residenciales, comerciales e industriales. El proyecto académico reproduce su operación mediante un sitio corporativo y una plataforma interna de gestión.
+\subsection*{Mercado objetivo y clientes potenciales}
+La telefonía IP se implementó como canal de atención y coordinación entre departamentos y sucursales. El mercado objetivo comprende electricistas, instaladores, contratistas, pequeñas empresas y clientes particulares que requieren conductores, dispositivos de protección, iluminación, herramientas y accesorios eléctricos. La propuesta contempla atención directa y consulta digital de disponibilidad.
+\subsection*{Servicios profesionales propuestos}
+
+\begin{tabularx}{\linewidth}{>{\bfseries}p{4cm}X}\toprule
+Servicio & Alcance\\\midrule
+Suministro de materiales & Selección y comercialización de insumos para instalaciones eléctricas.\\
+Asesoría de productos & Orientación sobre características, compatibilidad y selección de materiales según los requerimientos del proyecto.\\
+Cotización y atención técnica & Preparación de solicitudes de productos y atención de requerimientos de clientes.\\\bottomrule
+\end{tabularx}
+
+\subsection*{Propuesta de valor}
+La plataforma integra el catálogo público con el inventario empresarial en una única fuente de datos. El cliente consulta disponibilidad y precios, selecciona cantidades y registra pedidos simulados. El administrador gestiona productos y existencias desde el portal interno. Este diseño evita mantener catálogos independientes y permite asociar cada pedido a sus movimientos de inventario.
+\subsection*{Modelo de operación}
+Se plantea un modelo de comercialización de productos y atención técnica. La tienda desarrollada corresponde a una simulación académica: no procesa pagos ni acredita transacciones financieras reales.
+\evidencia{imagenes/suministros.png}{Imagen promocional de suministros eléctricos (ilustrativa).}
+\newpage
+\pagetitle{3. Arquitectura tecnológica}
+La plataforma utiliza una arquitectura cliente-servidor. El servidor Rocky Linux aloja el sitio WordPress, el portal PHP y MariaDB. El catálogo consulta la misma tabla de productos que utiliza el módulo de inventario.
+\begin{center}
+\resizebox{.76\linewidth}{!}{%
+\begin{tikzpicture}[node distance=7mm, every node/.style={font=\small}, box/.style={draw=cx,rounded corners,fill=soft,align=center,text width=6cm,minimum height=9mm}, arr/.style={-{Latex},thick,draw=cx}]
+\node[box] (c) {Cliente web / administrador remoto};
+\node[box,below=of c] (s) {Rocky Linux 8.10\\10.10.10.128};
+\node[box,below=of s] (a) {Apache 2.4.37 / PHP 8.2.33};
+\node[box,below left=9mm and -2.6cm of a,text width=4.2cm] (w) {WordPress\\Sitio corporativo y tienda};
+\node[box,below right=9mm and -2.6cm of a,text width=4.2cm] (p) {Portal PICE\\Inventario, usuarios, monitoreo};
+\node[box,below=34mm of a] (api) {API PHP / PDO};
+\node[box,below=of api] (db) {MariaDB 10.11.18\\wordpress / circuitex\_portal};
+\draw[arr] (c)--node[right]{HTTP / SSH} (s);\draw[arr] (s)--(a);\draw[arr] (a)--(w);\draw[arr] (a)--(p);\draw[arr] (w)--(api);\draw[arr] (p)--(api);\draw[arr] (api)--(db);
+\end{tikzpicture}}
+\end{center}
+{\small Figura 1. Arquitectura web y de datos identificada en la implementación.}
+\subsection*{Subsistema de telefonía IP}
+\begin{center}
+\resizebox{.95\linewidth}{!}{\begin{tikzpicture}[every node/.style={font=\small},bx/.style={draw=cx,rounded corners,fill=soft,align=center,minimum height=9mm,text width=4.1cm}]
+\node[bx] (a) at (0,0) {Issabel Ambato\\10.79.31.171};
+\node[bx] (b) at (7,0) {Issabel Quito\\10.79.7.202};
+\node[bx] (c) at (0,-1.5) {1001 / 1002 / 1003\\Linphone / IVR};
+\node[bx] (d) at (7,-1.5) {2001 / 2002 / 2003\\Linphone / IVR};
+\draw[{Latex}-{Latex},thick,cx] (a)--node[above]{SIP UDP 5066} (b);
+\draw[{Latex}-{Latex},cx] (a)--node[right]{SIP/RTP} (c);
+\draw[{Latex}-{Latex},cx] (b)--node[right]{SIP/RTP} (d);
+\end{tikzpicture}}
+\end{center}
+{\small Figura 2. Topología de telefonía del laboratorio del 28/10/2026: dos VM VMware en puente, red 10.79.0.0/19. Cliente Quito: 10.79.30.173. La conexión de esta red con la del servidor web y el directorio del portal no están documentados.}
+\newpage
+\pagetitle{4. Infraestructura y servicios}
+El servidor utiliza Rocky Linux 8.10 y la dirección privada \texttt{10.10.10.128}. La administración remota se realizó mediante SSH. Los servicios web y de datos se ejecutan en el servidor y permiten el acceso a las aplicaciones corporativas.
+
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.1cm}X}\toprule
+Componente & Implementación y evidencia disponible\\\midrule
+Rocky Linux & Versión 8.10; terminal remota operativa.\\
+Red y SSH & Acceso desde el cliente a 10.10.10.128 mediante SSH.\\
+Transferencia & Copia de archivos ZIP mediante SCP y extracción en el servidor.\\
+Apache & Versión 2.4.37; respuesta HTTP 200 para los recursos de la tienda.\\
+PHP & Versión 8.2.33; extensiones PDO, pdo\_mysql y JSON disponibles.\\
+MariaDB & Versión 10.11.18; tablas InnoDB y consultas verificadas.\\
+Usuarios y permisos & Archivos del portal con propietario root, grupo apache y permisos 640 para PHP. Falta evidencia de accesos diferenciados.\\
+Docker & Archivos de monitorización presentes; servicio funcional por demostrar.\\
+Git/GitHub & Directorio local \texttt{.git} presente; Repositorio identificado; actualización remota por verificar.\\
+Bash & Evidencia de script de administración por incorporar.\\\bottomrule
+\end{tabularx}
+
+\subsection*{Protección de información}
+Las credenciales de la conexión PDO se mantienen en un archivo de configuración externo al directorio web. La API utiliza consultas preparadas, validación de cantidades y un token de sesión para las solicitudes de compra. No se incluyen contraseñas en este informe.
+\subsection*{Comprobaciones documentadas}
+La transferencia SCP permitió instalar los recursos de la tienda. Apache entregó los archivos CSS y JavaScript con código HTTP 200. La consulta a MariaDB confirmó 61 registros y el motor InnoDB. Las dos centrales Issabel se ejecutaron en máquinas virtuales VMware independientes, con adaptadores en modo puente y señalización SIP sobre UDP 5066.
+\newpage
+\pagetitle{5. Sitio web y Portal Empresarial}
+\subsection*{Sitio web corporativo}
+El sitio se desarrolló en WordPress con el tema Twenty Twenty-Five 1.5 y bloques HTML personalizados. La página Productos y servicios incluye la tienda virtual, conectada al inventario mediante una API PHP. El menú documentado contiene Inicio, Nosotros, Productos y servicios, Contacto y acceso al Portal Empresarial. La sección Soluciones y el mecanismo funcional de contacto deben comprobarse frente a la guía.
+
+\subsection*{Portal Empresarial PICE}
+El portal se desarrolló con HTML, CSS, JavaScript, PHP y MariaDB. Incluye autenticación, inventario, movimientos, usuarios y módulos de servidor, red, base de datos, Git, Docker e IoT. El acceso se realiza en \texttt{/portal/}. La captura muestra actualización cada segundo, CPU de 6,1\%, RAM de 35,6\% y disco de 38,0\%. CPU y RAM presentan un historial de 30 segundos. Son lecturas puntuales de la interfaz, no resultados de una prueba de carga.
+\begin{center}
+\includegraphics[width=\linewidth]{imagenes/portal.jpg}\\[-1pt]
+{\small Figura 3. Dashboard CIRCUITEX: indicadores de recursos y estado de la plataforma. Captura del equipo.}
+\end{center}
+El menú identifica Asterisk como próximo módulo; la integración del directorio telefónico y las pruebas de tiempo de actividad, autenticación y recuperación de servicios requieren evidencia adicional.
+\newpage
+\pagetitle{6. Aplicación empresarial propia y telefonía IP}\small\setlength{\parskip}{3pt}
+\subsection*{Gestión de inventario y tienda virtual}
+La aplicación utiliza la base \texttt{circuitex\_portal}. El catálogo contiene 61 productos activos distribuidos en seis categorías. La interfaz pública permite buscar, filtrar, seleccionar cantidades y formar un carrito. Los pedidos almacenan nombre, teléfono y correo del cliente; no existe procesamiento de pagos.
+
+Las tablas \texttt{productos}, \texttt{movimientos\_inventario}, \texttt{pedidos} y \texttt{pedido\_detalles} almacenan el catálogo, las entradas y salidas, los datos del cliente y los artículos adquiridos. La API PHP valida existencias y precios en el servidor, bloquea filas con \texttt{SELECT ... FOR UPDATE} y registra las operaciones dentro de una transacción InnoDB con reversión ante errores.
+\begin{center}
+\begin{minipage}[t]{.49\linewidth}\centering
+\includegraphics[width=\linewidth,height=3.1cm,keepaspectratio]{imagenes/inventario.jpg}\\
+{\footnotesize Figura 4. Inventario: consulta, stock y acciones de edición y eliminación.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}\centering
+\includegraphics[width=\linewidth,height=3.1cm,keepaspectratio]{imagenes/tienda.jpg}\\
+{\footnotesize Figura 5. Tienda: catálogo y confirmación de un pedido de USD 0,75.}
+\end{minipage}
+\end{center}
+Las capturas del equipo muestran las interfaces operativas. Respecto al inventario inicial, las existencias visibles de caja octogonal, caja rectangular y cinta aislante pasan de 30, 40 y 45 a 29, 37 y 44, respectivamente. La confirmación visible corresponde a un pedido de USD 0,75; no permite atribuir todos los cambios a ese pedido ni sustituye la consulta de sus registros SQL.
+\subsection*{Telefonía IP: Issabel/Asterisk}
+Las PBX de Ambato y Quito se interconectaron mediante troncales \texttt{chan\_sip} (UDP 5066); los clientes PJSIP emplearon UDP 5060. Linphone se utilizó en PC y móviles. El IVR (respuesta de voz interactiva) utiliza audio WAV PCM mono de 16 bits a 8 kHz y código local 7000.
+
+{\small
+\begin{tabularx}{\linewidth}{p{2cm}p{3cm}X X}\toprule
+Sede & Número simulado & Extensiones (teclas 1, 2, 3) & Troncal saliente\\\midrule
+Ambato & 031234 & 1001, 1002, 1003 & \texttt{TRONCAL\_QUITO}\\
+Quito & 021234 & 2001, 2002, 2003 & \texttt{TRONCAL\_AMBATO}\\\bottomrule
+\end{tabularx}}
+
+Las teclas DTMF 1, 2 y 3 corresponden a Recepción, Soporte y Ventas. SIP señaliza las sesiones; RTP transporta el audio. El diagnóstico corrigió un bloqueo Fail2ban y la selección de puerto SIP; se obtuvieron respuestas OPTIONS 200 OK en ambos sentidos y estado OK (13 ms) de Quito a Ambato.
+\begin{center}
+\begin{minipage}[t]{.49\linewidth}\centering
+\includegraphics[width=\linewidth,height=2.8cm,keepaspectratio]{imagenes/pbx_8_1.png}\par\footnotesize Figura 6. Destinos DTMF del IVR Ambato.
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}\centering
+\includegraphics[width=\linewidth,height=2.8cm,keepaspectratio]{imagenes/pbx_11_1.png}\par\footnotesize Figura 7. Linphone: llamada a 031234 y tecla 1.
+\end{minipage}
+\end{center}
+\newpage
+\pagetitle{7. Resultados y conclusiones}\footnotesize\setlength{\parskip}{2pt}\setlength{\tabcolsep}{4pt}
+
+\begin{tabularx}{\linewidth}{p{5.7cm}X}\toprule
+Prueba & Resultado documentado\\\midrule
+Acceso remoto y transferencia & SSH y archivos de tienda transferidos al servidor.\\
+Entrega de recursos web & HTTP 200 para CSS y JavaScript.\\
+Persistencia del catálogo & 61 productos activos; seis categorías.\\
+Consulta API & Respuesta JSON con productos, stock y precios.\\
+Integración WordPress & Página ID 9 actualizada y catálogo visible.\\
+Pedido y descuento de stock & Confirmación visual de USD 0,75; existencias reducidas respecto al catálogo inicial. Auditoría SQL pendiente.\\
+Monitoreo & CPU 6,1\%; RAM 35,6\%; disco 38,0\%; actualización de 1 s.\\
+Docker, Bash y GitHub & Demostración de contenedor, script y actualización remota pendientes.\\
+Issabel: llamadas e IVR & Seis pruebas declaradas satisfactorias: 1001--1002, 2001--2002, 1001--2001 y viceversa; acceso a IVR 021234 y 031234 con DTMF. SIP OPTIONS 200 OK; análisis RTP documentado el 11/11/2026.\\
+Contacto & Mecanismo funcional por verificar.\\\bottomrule
+\end{tabularx}
+
+\subsection*{Análisis RTP mediante Wireshark}
+La ficha del 11/11/2026 registra una llamada entre las extensiones declaradas 1001 y 2002, con G.711 PCMU (PT 0), 8 kHz y RTP/UDP. Los cuatro flujos duran 48,66--48,91 s. El jitter se calculó según RFC 3550.
+
+{\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{l X X r r r}\toprule
+Flujo & Origen IP:puerto & Destino IP:puerto & Paq. únicos & Pérdida & Jitter med./máx. (ms)\\\midrule
+F1 & 10.79.7.202:13196 & 10.79.19.183:15092 & 2437 & 0,45\% & 27,46 / 48,11\\
+F2 & 10.79.19.183:10366 & 10.79.12.255:35188 & 2435 & 0,45\% & 27,45 / 48,16\\
+F3 & 10.79.12.255:35188 & 10.79.19.183:10366 & 2433 & 0,00\% & 16,95 / 21,61\\
+F4 & 10.79.19.183:15092 & 10.79.7.202:13196 & 2433 & 0,00\% & 16,90 / 21,55\\\bottomrule
+\end{tabularx}}
+
+Se excluyeron 2435 duplicados en F2 y 2433 en F4. F1 y F2 tienen 11 secuencias ausentes cada uno; no se suman pérdidas de tramos de una misma llamada. SDP anuncia RTP/AVP sin SRTP observado. La ficha describe reproducción y exportación de audio .au con Wireshark; se recomienda SRTP y TLS para proteger audio y señalización.
+\subsection*{Conclusiones}
+La tienda comparte el inventario de 61 productos con el portal y confirmó un pedido de USD 0,75; falta cotejar sus registros SQL. Las centrales intercambiaron señalización SIP y el equipo reportó seis pruebas satisfactorias. La ficha RTP cuantifica pérdidas y jitter por flujo, sin acreditar calidad perceptual del audio. Quedan pendientes el directorio del portal, CDR nativos y las demás pruebas de aceptación.
+\subsection*{Contribuciones individuales}
+
+\begin{tabularx}{\linewidth}{p{5cm}X}\toprule
+Integrante & Contribución efectivamente realizada\\\midrule
+Yucailla Aguagallo Karina Mishel & Issabel Quito: extensiones 2001--2003, IVR, Linphone, rutas y diagnóstico de troncal.\\
+Cumbicus Plaza Bryan Alexander & Issabel Ambato: extensiones 1001--1003, IVR, Linphone, rutas y diagnóstico de troncal.\\\bottomrule
+\end{tabularx}
+
+\subsection*{Repositorio}
+\url{https://github.com/MishelY0202/proyecto-pice}
+\subsection*{Documento de referencia}
+Guía de Proyecto Final Integrador PICE, Comunicaciones Avanzadas, secciones 3--5 y 7. Informe técnico del equipo: Interconexión de centrales telefónicas IP, 28/10/2026 (pp. 3--14). Ficha técnica del equipo: Análisis y reconstrucción de audio RTP con Wireshark, 11/11/2026.
+\end{document}
